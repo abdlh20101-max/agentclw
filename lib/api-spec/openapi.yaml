@@ -3,20 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: agentclw - AI Agents Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: agents
+    description: AI Agent operations
+  - name: keys
+    description: API Key management
+  - name: admin
+    description: Admin dashboard operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,226 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /agents/medical:
+    post:
+      operationId: runMedicalAgent
+      tags: [agents]
+      summary: Analyze medical report
+      description: Analyzes medical reports and lab results in Arabic or English
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/legal:
+    post:
+      operationId: runLegalAgent
+      tags: [agents]
+      summary: Analyze legal contract
+      description: Extracts risks, clauses, and key terms from contracts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/data:
+    post:
+      operationId: runDataAgent
+      tags: [agents]
+      summary: Analyze data / CSV
+      description: Analyzes structured data and generates insights and summaries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/realestate:
+    post:
+      operationId: runRealEstateAgent
+      tags: [agents]
+      summary: Evaluate real estate
+      description: Evaluates property value based on description and market context
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/email:
+    post:
+      operationId: runEmailAgent
+      tags: [agents]
+      summary: Write professional email reply
+      description: Reads an incoming email and writes a professional response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /keys:
+    get:
+      operationId: listApiKeys
+      tags: [keys]
+      summary: List all API keys
+      responses:
+        "200":
+          description: List of API keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKey"
+    post:
+      operationId: createApiKey
+      tags: [keys]
+      summary: Create a new API key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApiKeyBody"
+      responses:
+        "201":
+          description: Created API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKey"
+
+  /keys/{id}:
+    delete:
+      operationId: deleteApiKey
+      tags: [keys]
+      summary: Delete an API key
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/logs:
+    get:
+      operationId: getAgentLogs
+      tags: [admin]
+      summary: Get agent usage logs
+      parameters:
+        - name: agent
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Usage logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +260,154 @@ components:
       required:
         - status
 
+    AgentRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: The text content to analyze
+        apiKey:
+          type: string
+          description: Client API key for authentication
+        language:
+          type: string
+          enum: [ar, en]
+          default: ar
+          description: Response language
+      required:
+        - content
+
+    AgentResponse:
+      type: object
+      properties:
+        result:
+          type: string
+          description: The agent's analysis result
+        agentType:
+          type: string
+          description: Which agent processed this request
+        tokensUsed:
+          type: integer
+          description: Number of tokens consumed
+        processingMs:
+          type: integer
+          description: Processing time in milliseconds
+      required:
+        - result
+        - agentType
+        - tokensUsed
+        - processingMs
+
+    ApiKey:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        key:
+          type: string
+        active:
+          type: boolean
+        totalCalls:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - key
+        - active
+        - totalCalls
+        - createdAt
+
+    CreateApiKeyBody:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Label for this API key
+      required:
+        - name
+
+    AdminStats:
+      type: object
+      properties:
+        totalCalls:
+          type: integer
+        totalKeys:
+          type: integer
+        activeKeys:
+          type: integer
+        callsToday:
+          type: integer
+        agentBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              agent:
+                type: string
+              calls:
+                type: integer
+              percentage:
+                type: number
+            required:
+              - agent
+              - calls
+              - percentage
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentLog"
+      required:
+        - totalCalls
+        - totalKeys
+        - activeKeys
+        - callsToday
+        - agentBreakdown
+        - recentActivity
+
+    AgentLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        agentType:
+          type: string
+        apiKeyName:
+          type: string
+        tokensUsed:
+          type: integer
+        processingMs:
+          type: integer
+        success:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - agentType
+        - apiKeyName
+        - tokensUsed
+        - processingMs
+        - success
+        - createdAt
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
